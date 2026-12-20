@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>VPS 价格换算</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1724;
+      --bg-2: #18243a;
+      --card: #1d2b46;
+      --line: #3d5274;
+      --text: #f7f9fc;
+      --muted: #d5e0f0;
+      --accent: #5ee7d6;
+      --accent-2: #9bb8ff;
+      --warn: #ffb020;
+      --bad: #ff9b9b;
+      --good: #7aebb4;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+      --tap: 52px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(61, 214, 198, 0.16), transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, rgba(122, 162, 255, 0.16), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        calc(108px + env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      scroll-padding-bottom: 108px;
+    }
+
+    .wrap {
+      width: min(980px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 6.4vw, 34px);
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .panel {
+      background: color-mix(in srgb, var(--card) 92%, white 2%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .rates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: var(--tap);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--text);
+      font-size: 17px;
+      padding: 12px 14px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    select {
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(50% - 3px),
+        calc(100% - 12px) calc(50% - 3px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 36px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(94, 231, 214, 0.22);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .hint {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .error {
+      display: none;
+      margin-top: 8px;
+      color: var(--bad);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .error.show { display: block; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .metric .k {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .metric .v {
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .metric .sub {
+      margin-top: 4px;
+      color: var(--accent);
+      font-size: 15px;
+    }
+
+    .compare {
+      border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+    }
+
+    .compare .headline {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .compare .detail {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .copy-btn {
+      display: block;
+      width: 100%;
+      min-height: var(--tap);
+      margin-top: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #08332e;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .copy-status {
+      margin: 8px 0 0;
+      color: var(--good);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .ok { color: var(--good); }
+    .wait { color: var(--muted); }
+
+    .hidden { display: none; }
+
+    @media (max-width: 390px) {
+      header { margin-bottom: 8px; }
+      h1 { font-size: 24px; }
+      .lead { font-size: 14px; line-height: 1.4; }
+      .panel { padding: 10px; margin-bottom: 8px; }
+      h2 { margin-bottom: 8px; }
+      label { margin-bottom: 4px; }
+      .field { margin-bottom: 8px; }
+      .rates { gap: 8px; }
+      .hint { margin-top: 6px; }
+    }
+
+    @media (min-width: 640px) {
+      .rates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .plans { grid-template-columns: 1fr 1fr; }
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 760px) {
+      body {
+        padding:
+          max(20px, env(safe-area-inset-top))
+          max(24px, env(safe-area-inset-right))
+          calc(48px + env(safe-area-inset-bottom))
+          max(24px, env(safe-area-inset-left));
+      }
+      .panel { padding: 20px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      body {
+        padding:
+          max(8px, env(safe-area-inset-top))
+          max(16px, env(safe-area-inset-right))
+          calc(72px + env(safe-area-inset-bottom))
+          max(16px, env(safe-area-inset-left));
+      }
+      header { margin-bottom: 8px; }
+      h1 { font-size: 22px; margin-bottom: 2px; }
+      .lead { font-size: 14px; }
+      .panel { padding: 10px 12px; margin-bottom: 8px; }
+      h2 { font-size: 16px; margin-bottom: 8px; }
+      .field { margin-bottom: 8px; }
+      .hint { margin-top: 6px; }
+      .rates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .plans { grid-template-columns: 1fr 1fr; }
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>VPS 价格换算</h1>
+      <p class="lead">填入套餐价格和付款周期，按当前汇率折成人民币，并比较两个套餐哪个更划算。</p>
+    </header>
+
+    <section class="panel">
+      <h2>汇率（1 单位外币兑人民币）</h2>
+      <div class="rates">
+        <div class="field">
+          <label for="rate-USD">美元 USD</label>
+          <input id="rate-USD" inputmode="decimal" value="7.20" />
+        </div>
+        <div class="field">
+          <label for="rate-CNY">人民币 CNY</label>
+          <input id="rate-CNY" inputmode="decimal" value="1" />
+        </div>
+        <div class="field">
+          <label for="rate-EUR">欧元 EUR</label>
+          <input id="rate-EUR" inputmode="decimal" value="7.85" />
+        </div>
+        <div class="field">
+          <label for="rate-HKD">港币 HKD</label>
+          <input id="rate-HKD" inputmode="decimal" value="0.92" />
+        </div>
+      </div>
+      <p class="hint">默认汇率可直接改。每天按一年 365 天计算。</p>
+      <p class="error" id="rate-error"></p>
+    </section>
+
+    <section class="plans">
+      <article class="panel" id="plan-a-card">
+        <h2>套餐 A</h2>
+        <div class="field">
+          <label for="price-a">价格</label>
+          <input id="price-a" inputmode="decimal" placeholder="例如 60" />
+        </div>
+        <div class="field">
+          <label for="currency-a">币种</label>
+          <select id="currency-a">
+            <option value="USD">美元</option>
+            <option value="CNY">人民币</option>
+            <option value="EUR">欧元</option>
+            <option value="HKD">港币</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cycle-a">付款周期</label>
+          <select id="cycle-a">
+            <option value="month">月付</option>
+            <option value="quarter">季付</option>
+            <option value="half">半年付</option>
+            <option value="year" selected>年付</option>
+            <option value="two">两年付</option>
+            <option value="three">三年付</option>
+          </select>
+        </div>
+        <p class="error" id="error-a"></p>
+      </article>
+
+      <article class="panel" id="plan-b-card">
+        <h2>套餐 B（可选）</h2>
+        <div class="field">
+          <label for="price-b">价格</label>
+          <input id="price-b" inputmode="decimal" placeholder="例如 6" />
+        </div>
+        <div class="field">
+          <label for="currency-b">币种</label>
+          <select id="currency-b">
+            <option value="USD">美元</option>
+            <option value="CNY">人民币</option>
+            <option value="EUR">欧元</option>
+            <option value="HKD">港币</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cycle-b">付款周期</label>
+          <select id="cycle-b">
+            <option value="month" selected>月付</option>
+            <option value="quarter">季付</option>
+            <option value="half">半年付</option>
+            <option value="year">年付</option>
+            <option value="two">两年付</option>
+            <option value="three">三年付</option>
+          </select>
+        </div>
+        <p class="error" id="error-b"></p>
+      </article>
+    </section>
+
+    <section class="panel" id="result-a-panel">
+      <h2>套餐 A 折合人民币</h2>
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">每月</div>
+          <div class="v" id="a-month">—</div>
+          <div class="sub" id="a-month-src"></div>
+        </div>
+        <div class="metric">
+          <div class="k">每年</div>
+          <div class="v" id="a-year">—</div>
+          <div class="sub" id="a-year-src"></div>
+        </div>
+        <div class="metric">
+          <div class="k">每天</div>
+          <div class="v" id="a-day">—</div>
+          <div class="sub" id="a-day-src"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="result-b-panel">
+      <h2>套餐 B 折合人民币</h2>
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">每月</div>
+          <div class="v" id="b-month">—</div>
+          <div class="sub" id="b-month-src"></div>
+        </div>
+        <div class="metric">
+          <div class="k">每年</div>
+          <div class="v" id="b-year">—</div>
+          <div class="sub" id="b-year-src"></div>
+        </div>
+        <div class="metric">
+          <div class="k">每天</div>
+          <div class="v" id="b-day">—</div>
+          <div class="sub" id="b-day-src"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel compare" id="compare-panel">
+      <h2>套餐对比</h2>
+      <div class="headline wait" id="compare-headline">请先填写至少一个有效套餐。</div>
+      <div class="detail" id="compare-detail"></div>
+      <button class="copy-btn hidden" id="copy-compare" type="button">复制对比结果</button>
+      <p class="copy-status" id="copy-status"></p>
+    </section>
+  </div>
+
+  <script>
+    const CYCLES = {
+      month: { months: 1, label: "月付" },
+      quarter: { months: 3, label: "季付" },
+      half: { months: 6, label: "半年付" },
+      year: { months: 12, label: "年付" },
+      two: { months: 24, label: "两年付" },
+      three: { months: 36, label: "三年付" }
+    };
+
+    const CURRENCY_LABEL = {
+      USD: "美元",
+      CNY: "人民币",
+      EUR: "欧元",
+      HKD: "港币"
+    };
+
+    const RATE_IDS = ["USD", "CNY", "EUR", "HKD"];
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function showError(el, message) {
+      if (!message) {
+        el.textContent = "";
+        el.classList.remove("show");
+        return;
+      }
+      el.textContent = message;
+      el.classList.add("show");
+    }
+
+    function parsePositiveNumber(raw, emptyMsg, invalidMsg, negativeMsg) {
+      const text = String(raw ?? "").trim();
+      if (!text) return { ok: false, empty: true, error: emptyMsg };
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)) {
+        return { ok: false, empty: false, error: invalidMsg };
+      }
+      const value = Number(text);
+      if (!Number.isFinite(value)) {
+        return { ok: false, empty: false, error: invalidMsg };
+      }
+      if (value < 0) {
+        return { ok: false, empty: false, error: negativeMsg };
+      }
+      if (value === 0) {
+        return { ok: false, empty: false, error: negativeMsg.replace("不能为负数", "必须大于 0") };
+      }
+      return { ok: true, value };
+    }
+
+    function readRates() {
+      const rates = {};
+      for (const code of RATE_IDS) {
+        const parsed = parsePositiveNumber(
+          $("rate-" + code).value,
+          "请填写" + CURRENCY_LABEL[code] + "汇率。",
+          CURRENCY_LABEL[code] + "汇率必须是数字，不能填写字母或其他字符。",
+          CURRENCY_LABEL[code] + "汇率不能为负数。"
+        );
+        if (!parsed.ok) return { ok: false, error: parsed.error };
+        rates[code] = parsed.value;
+      }
+      return { ok: true, rates };
+    }
+
+    function readPlan(prefix, required) {
+      const priceRaw = $("price-" + prefix).value;
+      const price = parsePositiveNumber(
+        priceRaw,
+        "请填写套餐" + prefix.toUpperCase() + "的价格。",
+        "套餐" + prefix.toUpperCase() + "的价格必须是数字，不能填写字母或其他字符。",
+        "套餐" + prefix.toUpperCase() + "的价格不能为负数。"
+      );
+      if (!price.ok) {
+        if (!required && price.empty) return { ok: false, empty: true };
+        return { ok: false, empty: !!price.empty, error: price.error };
+      }
+      const currency = $("currency-" + prefix).value;
+      const cycle = $("cycle-" + prefix).value;
+      if (!CYCLES[cycle] || !CURRENCY_LABEL[currency]) {
+        return { ok: false, empty: false, error: "套餐" + prefix.toUpperCase() + "的币种或付款周期无效。" };
+      }
+      return {
+        ok: true,
+        price: price.value,
+        currency,
+        cycle,
+        months: CYCLES[cycle].months
+      };
+    }
+
+    function moneyCny(value) {
+      return "¥" + value.toFixed(2);
+    }
+
+    function moneySrc(value, currency) {
+      return value.toFixed(2) + " " + CURRENCY_LABEL[currency];
+    }
+
+    function convertPlan(plan, rates) {
+      const cycleCny = plan.price * rates[plan.currency];
+      const yearCny = cycleCny * (12 / plan.months);
+      const monthCny = yearCny / 12;
+      const dayCny = yearCny / 365;
+      const yearSrc = plan.price * (12 / plan.months);
+      const monthSrc = yearSrc / 12;
+      const daySrc = yearSrc / 365;
+      const nums = [cycleCny, yearCny, monthCny, dayCny, yearSrc, monthSrc, daySrc];
+      if (nums.some((n) => !Number.isFinite(n) || n < 0)) {
+        return null;
+      }
+      return { yearCny, monthCny, dayCny, yearSrc, monthSrc, daySrc };
+    }
+
+    function fillResult(prefix, plan, converted) {
+      $(prefix + "-month").textContent = moneyCny(converted.monthCny);
+      $(prefix + "-year").textContent = moneyCny(converted.yearCny);
+      $(prefix + "-day").textContent = moneyCny(converted.dayCny);
+      $(prefix + "-month-src").textContent = "折合 " + moneySrc(converted.monthSrc, plan.currency);
+      $(prefix + "-year-src").textContent = "折合 " + moneySrc(converted.yearSrc, plan.currency);
+      $(prefix + "-day-src").textContent = "折合 " + moneySrc(converted.daySrc, plan.currency);
+    }
+
+    function clearResult(prefix) {
+      $(prefix + "-month").textContent = "—";
+      $(prefix + "-year").textContent = "—";
+      $(prefix + "-day").textContent = "—";
+      $(prefix + "-month-src").textContent = "";
+      $(prefix + "-year-src").textContent = "";
+      $(prefix + "-day-src").textContent = "";
+    }
+
+    let compareCopyText = "";
+
+    function plainAmount(value) {
+      const rounded = Math.round(value * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+    }
+
+    function setCopyState(text) {
+      compareCopyText = text || "";
+      const btn = $("copy-compare");
+      const status = $("copy-status");
+      btn.textContent = "复制对比结果";
+      status.textContent = "";
+      if (compareCopyText) btn.classList.remove("hidden");
+      else btn.classList.add("hidden");
+    }
+
+    function setCompare(headline, detail, tone, copyText) {
+      const h = $("compare-headline");
+      h.textContent = headline;
+      h.className = "headline " + (tone || "");
+      $("compare-detail").textContent = detail || "";
+      setCopyState(copyText || "");
+    }
+
+    async function copyCompareResult() {
+      if (!compareCopyText) return;
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(compareCopyText);
+          copied = true;
+        }
+      } catch (err) {
+        copied = false;
+      }
+      if (!copied) {
+        const area = document.createElement("textarea");
+        area.value = compareCopyText;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        copied = document.execCommand("copy");
+        area.remove();
+      }
+      const btn = $("copy-compare");
+      const status = $("copy-status");
+      if (copied) {
+        btn.textContent = "已复制";
+        status.textContent = "已复制：" + compareCopyText;
+      } else {
+        btn.textContent = "复制对比结果";
+        status.textContent = "复制失败，请长按下面这句手动复制：" + compareCopyText;
+      }
+    }
+
+    function recalc() {
+      const ratesState = readRates();
+      showError($("rate-error"), ratesState.ok ? "" : ratesState.error);
+
+      const planA = readPlan("a", true);
+      const planB = readPlan("b", false);
+      showError($("error-a"), planA.ok || planA.empty ? (planA.empty ? planA.error : "") : planA.error);
+      if (planA.empty) showError($("error-a"), planA.error);
+      showError($("error-b"), planB.ok || planB.empty ? "" : planB.error);
+
+      const canUseA = ratesState.ok && planA.ok;
+      const canUseB = ratesState.ok && planB.ok;
+      const convertedA = canUseA ? convertPlan(planA, ratesState.rates) : null;
+      const convertedB = canUseB ? convertPlan(planB, ratesState.rates) : null;
+
+      if (convertedA) fillResult("a", planA, convertedA);
+      else clearResult("a");
+
+      if (convertedB) {
+        $("result-b-panel").classList.remove("hidden");
+        fillResult("b", planB, convertedB);
+      } else {
+        $("result-b-panel").classList.add("hidden");
+        clearResult("b");
+      }
+
+      if (!ratesState.ok) {
+        setCompare("请先改正汇率后再查看结果。", "", "wait");
+        return;
+      }
+
+      if (!convertedA && !convertedB) {
+        const waiting = planA.empty && planB.empty;
+        setCompare(waiting ? "请先填写至少一个有效套餐。" : "请先改正输入后再查看结果。", "", "wait");
+        return;
+      }
+
+      if (convertedA && !convertedB) {
+        setCompare(
+          "当前只计算了套餐 A。",
+          "套餐 A（" + CYCLES[planA.cycle].label + "）折合每年 " + moneyCny(convertedA.yearCny) + "。再填写套餐 B 即可对比谁更划算。",
+          "ok"
+        );
+        return;
+      }
+
+      if (!convertedA && convertedB) {
+        setCompare(
+          "当前只计算了套餐 B。",
+          "套餐 B（" + CYCLES[planB.cycle].label + "）折合每年 " + moneyCny(convertedB.yearCny) + "。",
+          "ok"
+        );
+        return;
+      }
+
+      const diff = convertedA.yearCny - convertedB.yearCny;
+      if (Math.abs(diff) < 0.005) {
+        const sameText = planA.currency === planB.currency
+          ? "两个套餐一样划算，一年都是 " + plainAmount(convertedA.yearSrc) + " " + CURRENCY_LABEL[planA.currency]
+          : "两个套餐一样划算，一年都是 " + plainAmount(convertedA.yearCny) + " 人民币";
+        setCompare("两个套餐一样划算。", "按当前汇率，一年花费相同，都是 " + moneyCny(convertedA.yearCny) + "。", "ok", sameText);
+        return;
+      }
+
+      const cheaper = diff < 0 ? "A" : "B";
+      const cheaperPlan = cheaper === "A" ? planA : planB;
+      const saveCny = Math.abs(diff);
+      let saveSrc = "";
+      let copyText = cheaper + " 套餐更划算，一年省 " + plainAmount(saveCny) + " 人民币";
+      if (planA.currency === planB.currency) {
+        const saveAmount = Math.abs(convertedA.yearSrc - convertedB.yearSrc);
+        saveSrc = "（" + moneySrc(saveAmount, planA.currency) + "）";
+        copyText = cheaper + " 套餐更划算，一年省 " + plainAmount(saveAmount) + " " + CURRENCY_LABEL[planA.currency];
+      }
+      setCompare(
+        "套餐 " + cheaper + " 更划算，一年能省 " + moneyCny(saveCny) + saveSrc + "。",
+        "套餐 A 每年 " + moneyCny(convertedA.yearCny) + "，套餐 B 每年 " + moneyCny(convertedB.yearCny) + "。更省的是" + CYCLES[cheaperPlan.cycle].label + "的套餐 " + cheaper + "。",
+        "ok",
+        copyText
+      );
+    }
+
+    function applyQuery() {
+      const q = new URLSearchParams(location.search);
+      const map = [
+        ["pa", "price-a"], ["ca", "currency-a"], ["ya", "cycle-a"],
+        ["pb", "price-b"], ["cb", "currency-b"], ["yb", "cycle-b"],
+        ["usd", "rate-USD"], ["cny", "rate-CNY"], ["eur", "rate-EUR"], ["hkd", "rate-HKD"]
+      ];
+      for (const [key, id] of map) {
+        if (q.has(key)) $(id).value = q.get(key);
+      }
+    }
+
+    ["rate-USD", "rate-CNY", "rate-EUR", "rate-HKD", "price-a", "currency-a", "cycle-a", "price-b", "currency-b", "cycle-b"].forEach((id) => {
+      $(id).addEventListener("input", recalc);
+      $(id).addEventListener("change", recalc);
+    });
+
+    $("copy-compare").addEventListener("click", copyCompareResult);
+
+    applyQuery();
+    recalc();
+  </script>
+</body>
+</html>
